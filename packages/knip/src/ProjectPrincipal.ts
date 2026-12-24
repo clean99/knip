@@ -193,10 +193,13 @@ export class ProjectPrincipal {
     }
   }
 
-  addProjectPath(filePath: string) {
+  addProjectPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {
       this.projectPaths.add(filePath);
       this.deletedFiles.delete(filePath);
+      if (options?.skipExportsAnalysis && !this.includeExportsAnalysis.has(filePath)) {
+        this.skipExportsAnalysis.add(filePath);
+      }
     }
   }
 

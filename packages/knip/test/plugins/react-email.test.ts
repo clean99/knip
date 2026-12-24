@@ -35,6 +35,8 @@ test('Keep templates of the react-email plugin that production code imports (pro
 
   assert(issues.dependencies['package.json']['react-email']);
   assert(issues.exports['src/components.tsx']['Link']);
+  assert(!issues.exports['dev-dir/welcome.tsx']);
+  assert(!issues.duplicates['dev-dir/welcome.tsx']);
 
   assert.deepEqual(counters, {
     ...baseCounters,

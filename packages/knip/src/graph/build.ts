@@ -440,22 +440,38 @@ export const build = timerify(async function build({
       }
     }
 
-    const developmentMatchers: Array<(filePath: string) => boolean> = [];
+    type DevelopmentMatcher = { match: (filePath: string) => boolean; skipExportsAnalysis: boolean };
+    const developmentMatchers: DevelopmentMatcher[] = [];
     if (options.isProduction) {
       const toPattern = (pattern: string) => {
         const id = removeProductionSuffix(pattern);
         return isAbsolute(id) ? relative(options.cwd, id) : join(name, id);
       };
-      for (const map of [entryPatterns, entryPatternsSkipExports]) {
+      for (const [map, skipExportsAnalysis] of [
+        [entryPatterns, false],
+        [entryPatternsSkipExports, true],
+      ] as const) {
         for (const patterns of map.values()) {
           const [excluded, included] = partition(patterns, pattern => pattern.startsWith('!'));
           if (included.length === 0) continue;
           const ignore = expandIgnorePatterns(excluded.map(pattern => removeProductionSuffix(pattern.slice(1))));
-          developmentMatchers.push(picomatch(included.map(toPattern), { ignore: ignore.map(toPattern), dot: true }));
+          const match = picomatch(included.map(toPattern), { ignore: ignore.map(toPattern), dot: true });
+          developmentMatchers.push({ match, skipExportsAnalysis });
         }
       }
     }
-    const isDevelopmentPath = (path: string) => developmentMatchers.some(match => match(relative(options.cwd, path)));
+    const getDevelopmentMatch = (path: string) => {
+      const relativePath = relative(options.cwd, path);
+      let match: DevelopmentMatcher | undefined;
+      for (const matcher of developmentMatchers) {
+        if (matcher.match(relativePath)) {
+          if (matcher.skipExportsAnalysis) return matcher;
+          match ??= matcher;
+        }
+      }
+      return match;
+    };
+    const isDevelopmentPath = (path: string) => getDevelopmentMatch(path) !== undefined;
     const productionPaths = (paths: ReadonlySet<string>) => {
       if (!developmentMatchers.length) return paths;
       const selected: string[] = [];
@@ -559,8 +575,11 @@ export const build = timerify(async function build({
       }
 
       for (const projectPath of projectPaths) {
-        if (isDevelopmentPath(projectPath)) collector.addReferencedFile(projectPath);
-        principal.addProjectPath(projectPath);
+        const developmentMatch = getDevelopmentMatch(projectPath);
+        if (developmentMatch) {
+          collector.addReferencedFile(projectPath);
+          principal.addProjectPath(projectPath, { skipExportsAnalysis: developmentMatch.skipExportsAnalysis });
+        } else principal.addProjectPath(projectPath);
       }
     }
 
