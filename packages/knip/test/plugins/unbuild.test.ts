@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { main } from '../../src/index.ts';
 import baseCounters from '../helpers/baseCounters.ts';
+import { isDeferResolveEntry } from '../../src/util/input.ts';
 import { join } from '../../src/util/path.ts';
 import { createOptions } from '../helpers/create-options.ts';
 import { resolve } from '../helpers/resolve.ts';
@@ -21,8 +22,8 @@ test('Find dependencies with the unbuild plugin', async () => {
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 9,
-    total: 9,
+    processed: 11,
+    total: 11,
   });
 });
 
@@ -33,8 +34,8 @@ test('Find dependencies of files in mkdist directories with the unbuild plugin (
   assert.deepEqual(counters, {
     ...baseCounters,
     files: 2,
-    processed: 7,
-    total: 7,
+    processed: 9,
+    total: 9,
   });
 });
 
@@ -51,12 +52,23 @@ test('Read the same unbuild entries from literals as from the loaded config', as
     [
       './src/index',
       'src/cli.ts',
+      'src/commands/deploy',
+      './src/server',
       'src/package/components/**',
       '!src/package/components/**/*.demo.ts',
       'src/theme/**/*.ts',
       '!src/theme/**/*.stories.ts',
       'src/runtime/**',
       './src/assets/',
+    ]
+  );
+  assert.deepEqual(
+    fromLoad?.filter(isDeferResolveEntry).map(input => [input.specifier, input.dir]),
+    [
+      ['./src/index', cwd],
+      ['src/cli.ts', cwd],
+      ['src/commands/deploy', cwd],
+      ['./src/server', cwd],
     ]
   );
   assert.deepEqual(fromAST, { inputs: fromLoad, isLoadConfig: false });

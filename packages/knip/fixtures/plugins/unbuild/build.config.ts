@@ -6,6 +6,8 @@ export default defineBuildConfig({
   entries: [
     './src/index',
     'src/cli.ts',
+    'src/commands/deploy',
+    { input: './src/server' },
     {
       builder: 'mkdist',
       input: './src/package/components/',
