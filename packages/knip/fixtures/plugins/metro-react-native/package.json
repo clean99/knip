@@ -1,11 +1,17 @@
 {
   "name": "@plugins/metro-react-native",
+  "scripts": {
+    "bundle:preview": "react-native bundle --config preview/metro.preview.config.js",
+    "serve:preview": "metro serve -c config/metro.serve.config.js"
+  },
   "dependencies": {
     "@react-native-community/cli": "*",
     "@react-native-community/cli-platform-android": "*",
     "@react-native-community/cli-platform-ios": "*",
     "@react-native/metro-config": "*",
     "expo-asset": "*",
+    "metro": "*",
+    "metro-minify-esbuild": "*",
     "react": "*",
     "react-native": "*",
     "react-native-svg-transformer": "*"

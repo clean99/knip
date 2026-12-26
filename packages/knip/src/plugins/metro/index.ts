@@ -1,3 +1,4 @@
+import type { Args } from '../../types/args.ts';
 import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
 import { compact } from '../../util/array.ts';
 import { type Input, toModule, toEntry } from '../../util/input.ts';
@@ -6,6 +7,10 @@ import { hasDependency } from '../../util/plugin.ts';
 import type { MetroConfig } from './types.ts';
 
 // https://metrobundler.dev/docs/configuration
+// https://github.com/facebook/metro/blob/v0.84.6/packages/metro/src/commands/serve.js#L65
+// https://github.com/facebook/metro/blob/v0.84.6/packages/metro/src/commands/build.js#L73
+// https://github.com/facebook/react-native/blob/v0.86.3/packages/community-cli-plugin/src/commands/start/index.js#L89-L92
+// https://github.com/facebook/react-native/blob/v0.86.3/packages/community-cli-plugin/src/commands/bundle/index.js#L112-L115
 
 const title = 'Metro';
 
@@ -62,6 +67,11 @@ const resolveConfig: ResolveConfig<MetroConfig> = async config => {
 
 const isFilterTransitiveDependencies = true;
 
+const args: Args = {
+  binaries: ['metro', 'react-native'],
+  config: true,
+};
+
 const note = `False positives for platform-specific unused files?
 Override the default \`entry\` patterns to match platforms and extensions.`;
 
@@ -76,6 +86,7 @@ const plugin: Plugin = {
   production,
   resolveConfig,
   isFilterTransitiveDependencies,
+  args,
 };
 
 export default plugin;
